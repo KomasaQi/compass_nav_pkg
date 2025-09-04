@@ -1,0 +1,37 @@
+<launch>
+    <node pkg="move_base" type="move_base" name="move_base">
+        <rosparam file="$(find compass_nav_pkg)/config/costmap_common_params.yaml" command="load" ns="global_costmap" />
+        <rosparam file="$(find compass_nav_pkg)/config/costmap_common_params.yaml" command="load" ns="local_costmap" />
+        <rosparam file="$(find compass_nav_pkg)/config/global_costmap_params.yaml" command="load" />
+        <rosparam file="$(find compass_nav_pkg)/config/local_costmap_params.yaml" command="load" />
+        <param name="base_global_planner" value="global_planner/GlobalPlanner" /> 
+        <!-- <param name="base_local_planner" value="wpbh_local_planner/WpbhLocalPlanner" /> -->
+        <param name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS" />
+        <rosparam file="$(find wpb_home_tutorials)/nav_lidar/teb_local_planner_params.yaml"/>
+        <!-- <param name="base_local_planner" value="my_planner/MyPlanner" /> -->
+        <param name = "controller_frequency" value="20" type="double"/>
+    </node>
+
+    <!-- Run map server -->
+    <node pkg="map_server" type="map_server" name="map_server" args="$(find compass_nav_pkg)/maps/map.yaml"/>
+
+    <!--- Run AMCL -->
+    <!-- <node pkg="amcl" type="amcl" name="amcl"/> -->
+    <node pkg="jie_ware" type="lidar_loc" name="lidar_loc" >
+        <param name="base_frame" value="base_footprint" />
+        <param name="odom_frame" value="odom" />
+        <param name="laser_frame" value="laser" />
+        <param name="laser_topic" value="scan" />
+    </node>
+
+    <!-- Run costmap cleaner -->
+    <node pkg="jie_ware" type="costmap_cleaner" name="cost_map_cleaner"/>
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find nav_pkg)/rviz/map_tool.rviz"/>
+    <!-- <node name="rviz" pkg="rviz" type="rviz" args="-d $(find nav_pkg)/rviz/nav.rviz"/> -->
+
+    <node pkg="waterplus_map_tools" type="wp_navi_server" name="wp_navi_server" output="screen"/>
+    <node pkg="waterplus_map_tools" type="wp_manager" name="wp_manager" output="screen"/>
+
+
+
+</launch>
